@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operation: Cover-Up Budget — QSS Consulting</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{--bg:#0d0d0b;--bg2:#141410;--bg3:#1b1b16;--card:#1f1f19;--border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);--amber:#d4930a;--amber-light:#f0b030;--amber-dim:rgba(212,147,10,0.12);--amber-dim2:rgba(212,147,10,0.22);--red:#c0392b;--red-light:#e74c3c;--red-dim:rgba(192,57,43,0.12);--green:#2e7d32;--green-light:#43a047;--teal:#0d7377;--teal-light:#14a085;--teal-dim:rgba(13,115,119,0.12);--purple:#6c3483;--purple-light:#9b59b6;--purple-dim:rgba(108,52,131,0.14);--text:#e8e6dd;--text2:#a09e95;--text3:#6b6960;--font-display:'Special Elite',serif;--font-mono:'IBM Plex Mono',monospace;--font-body:'IBM Plex Sans',sans-serif}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;line-height:1.6}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.4}
+.page{position:relative;z-index:1}
+.site-header{border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:52px;background:var(--bg2)}
+.logo{font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--amber);letter-spacing:.14em;text-transform:uppercase}
+.classification-stamp{font-family:var(--font-mono);font-size:10px;color:var(--red);border:1.5px solid var(--red);padding:2px 8px;letter-spacing:.16em;opacity:0.7}
+.progress-bar{height:2px;background:var(--border)}
+.progress-fill{height:100%;background:var(--amber);transition:width .4s ease}
+.step-nav{display:flex;align-items:center;justify-content:center;gap:4px;padding:.75rem 1rem;background:var(--bg2);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.step-dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:9px;color:var(--text3);transition:all .3s;flex-shrink:0}
+.step-dot.active{border-color:var(--amber);color:var(--amber);background:var(--amber-dim)}
+.step-dot.done{border-color:var(--amber);background:var(--amber);color:var(--bg)}
+.step-line{width:14px;height:1px;background:var(--border);flex-shrink:0}
+.step-label{font-family:var(--font-mono);font-size:10px;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-left:6px}
+.container{max-width:820px;margin:0 auto;padding:2.5rem 2rem 6rem}
+.screen{display:none;animation:fadeUp .35s ease both}
+.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.dossier-tag{font-family:var(--font-mono);font-size:10px;color:var(--amber);letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+h1{font-family:var(--font-display);font-size:32px;color:var(--text);line-height:1.2;margin-bottom:.5rem}
+h2{font-family:var(--font-display);font-size:22px;color:var(--text);margin-bottom:.5rem}
+.lead{font-size:14px;color:var(--text2);line-height:1.7;max-width:600px}
+.org-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1.75rem 0}
+.org-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:1.1rem 1.25rem;cursor:pointer;transition:border-color .2s,background .2s;position:relative;overflow:hidden}
+.org-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--card-accent,var(--amber))}
+.org-card:hover{border-color:var(--border2);background:var(--bg3)}
+.org-card.selected{border-color:var(--card-accent,var(--amber));background:rgba(212,147,10,0.06)}
+.org-card.selected .org-check{opacity:1}
+.org-check{position:absolute;top:10px;right:12px;width:18px;height:18px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.org-code{font-family:var(--font-mono);font-size:9px;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.org-name{font-family:var(--font-display);font-size:17px;color:var(--text);margin-bottom:2px}
+.org-full{font-size:11px;color:var(--text3);font-family:var(--font-mono);margin-bottom:8px}
+.org-mission{font-size:12px;color:var(--text2);line-height:1.5}
+.budget-header{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:1.1rem 1.25rem;margin-bottom:1.25rem}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem}
+.metric{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:.6rem .85rem}
+.metric-label{font-family:var(--font-mono);font-size:9px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.metric-value{font-family:var(--font-mono);font-size:18px;font-weight:500;color:var(--text)}
+.metric-value.over{color:var(--red-light)}
+.metric-value.under{color:var(--green-light)}
+.budget-table-wrap{background:var(--card);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:1rem}
+table{width:100%;border-collapse:collapse}
+thead th{font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg3)}
+tbody tr{border-bottom:1px solid var(--border)}
+tbody tr:last-child{border-bottom:none}
+tbody td{padding:9px 14px;font-size:12px;color:var(--text2);vertical-align:middle}
+tbody td:nth-child(2){font-family:var(--font-mono);font-size:12px;color:var(--text);text-align:right;white-space:nowrap}
+tfoot td{padding:10px 14px;font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--text);border-top:1px solid var(--border2);background:var(--bg3)}
+tfoot td:nth-child(2){text-align:right}
+.cat-btn{font-family:var(--font-mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:3px;border:1px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer;margin-right:4px;transition:all .15s}
+.cat-btn:hover{border-color:var(--text3);color:var(--text2)}
+.cat-btn.fixed-on{background:rgba(240,176,48,0.15);border-color:var(--amber);color:var(--amber-light)}
+.cat-btn.var-on{background:rgba(192,57,43,0.15);border-color:var(--red);color:#e74c3c}
+.legend{display:flex;gap:16px;margin-bottom:1rem;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3);font-family:var(--font-mono)}
+.legend-dot{width:8px;height:8px;border-radius:2px}
+.info-box{background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:4px;padding:.75rem 1rem;font-size:12px;color:var(--text2);line-height:1.65;margin-top:.75rem}
+.scenario-alert{background:var(--bg3);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:.85rem 1.1rem;margin-bottom:1rem}
+.scenario-alert.teal-theme{border-color:rgba(13,115,119,0.4);background:var(--teal-dim)}
+.scenario-alert.purple-theme{border-color:rgba(108,52,131,0.4);background:var(--purple-dim)}
+.scenario-alert.red-theme{border-color:rgba(192,57,43,0.35);background:var(--red-dim)}
+.scenario-label{font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+.scenario-title{font-size:14px;font-weight:600;margin-bottom:6px}
+.scenario-body{font-size:13px;line-height:1.65}
+.concept-tag{display:inline-block;margin-top:8px;font-family:var(--font-mono);font-size:10px;color:var(--amber);background:var(--amber-dim);border:1px solid var(--amber-dim2);border-radius:3px;padding:3px 8px}
+.math-callout{background:var(--bg2);border:1px solid var(--border2);border-radius:6px;padding:.75rem 1rem;margin:1rem 0;display:flex;gap:14px;align-items:flex-start}
+.math-icon{font-family:var(--font-mono);font-size:20px;flex-shrink:0;line-height:1.1}
+.math-body{font-size:12px;color:var(--text2);line-height:1.75}
+.math-body strong{color:var(--text);font-weight:500}
+.decision-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:.85rem 1.1rem;margin-bottom:8px;cursor:pointer;transition:border-color .2s,background .2s;display:flex;gap:12px;align-items:flex-start}
+.decision-card:hover{border-color:var(--border2)}
+.decision-card.chosen{border-color:var(--amber);background:var(--amber-dim)}
+.decision-letter{flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;color:var(--text3);margin-top:1px;transition:all .2s}
+.decision-card.chosen .decision-letter{border-color:var(--amber);background:var(--amber);color:var(--bg)}
+.decision-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px}
+.decision-body{font-size:11px;color:var(--text2);line-height:1.55}
+.memo-section{margin-bottom:1.5rem}
+.memo-section-header{display:flex;align-items:center;gap:10px;margin-bottom:.75rem}
+.memo-section-num{font-family:var(--font-mono);font-size:9px;color:var(--amber);letter-spacing:.1em;text-transform:uppercase;background:var(--amber-dim);border:1px solid var(--amber-dim2);border-radius:3px;padding:3px 8px;white-space:nowrap}
+.memo-section-title{font-size:13px;font-weight:500;color:var(--text)}
+.memo-slot{background:var(--bg3);border:1px dashed var(--border2);border-radius:5px;padding:.65rem 1rem;font-size:12px;color:var(--text3);font-style:italic;min-height:44px;display:flex;align-items:center;margin-bottom:.6rem;transition:all .3s;line-height:1.55}
+.memo-slot.filled{border-style:solid;border-color:var(--border2);color:var(--text2);font-style:normal;background:var(--card)}
+.memo-slot.filled.correct{border-color:rgba(46,125,50,0.5);background:rgba(46,125,50,0.06)}
+.memo-options{display:flex;flex-direction:column;gap:6px}
+.memo-opt{background:var(--card);border:1px solid var(--border);border-radius:5px;padding:.6rem .85rem;cursor:pointer;transition:border-color .2s,background .2s}
+.memo-opt:hover{border-color:var(--border2)}
+.memo-opt.selected{border-color:var(--amber);background:var(--amber-dim)}
+.memo-opt-text{font-size:12px;color:var(--text2);line-height:1.5}
+.memo-preview{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:1.25rem 1.5rem;margin-top:1.5rem}
+.memo-preview-label{font-family:var(--font-mono);font-size:9px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.75rem}
+.memo-preview-text{font-size:13px;color:var(--text2);line-height:1.9}
+.memo-token{display:inline;background:var(--amber-dim);color:var(--amber-light);border-radius:2px;padding:0 3px;font-weight:500}
+.debrief-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:1.1rem 1.25rem;margin-bottom:12px}
+.debrief-card h3{font-family:var(--font-mono);font-size:11px;color:var(--amber);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.debrief-q{font-size:13px;color:var(--text2);padding:6px 0;border-bottom:1px solid var(--border);line-height:1.55;display:flex;gap:8px}
+.debrief-q:last-child{border-bottom:none}
+.debrief-q-num{font-family:var(--font-mono);font-size:11px;color:var(--green-light);flex-shrink:0;margin-top:1px}
+.translation-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.translation-item{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:.65rem .875rem}
+.t-from{font-size:11px;font-family:var(--font-mono);color:var(--amber-light);margin-bottom:2px}
+.t-to{font-size:11px;color:var(--text2);line-height:1.4}
+.closing-box{background:linear-gradient(135deg,var(--bg3),var(--card));border:1px solid var(--amber-dim2);border-radius:6px;padding:1.25rem 1.5rem;margin-top:1.5rem;text-align:center}
+.closing-box p{font-size:13px;color:var(--text2);line-height:1.8;max-width:540px;margin:0 auto}
+.download-btn{display:flex;align-items:center;gap:10px;background:var(--amber);color:var(--bg);border:none;border-radius:5px;padding:.75rem 1.5rem;font-family:var(--font-mono);font-size:12px;font-weight:500;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;transition:background .2s;margin-top:1.5rem}
+.download-btn:hover{background:var(--amber-light)}
+.footer-nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);padding:.875rem 2rem;display:flex;align-items:center;justify-content:space-between;z-index:100}
+.nav-info{font-family:var(--font-mono);font-size:10px;color:var(--text3);letter-spacing:.06em}
+.nav-info span{color:var(--amber)}
+.nav-btns{display:flex;gap:8px}
+.btn{font-family:var(--font-mono);font-size:11px;font-weight:500;padding:7px 20px;border-radius:4px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;letter-spacing:.06em;transition:all .15s}
+.btn:hover{border-color:var(--text2);color:var(--text)}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:var(--bg)}
+.btn.primary:hover{background:var(--amber-light);border-color:var(--amber-light)}
+.welcome-hero{text-align:center;padding:2rem 0 2.5rem;border-bottom:1px solid var(--border);margin-bottom:2rem}
+.stamp{display:inline-block;font-family:var(--font-display);font-size:11px;color:var(--red);border:2px solid var(--red);padding:3px 14px;letter-spacing:.2em;text-transform:uppercase;transform:rotate(-2deg);margin-bottom:1.25rem;opacity:0.8}
+.feature-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:1rem}
+.feature-chip{font-family:var(--font-mono);font-size:10px;color:var(--text3);border:1px solid var(--border);border-radius:3px;padding:4px 10px;letter-spacing:.06em}
+.select-prompt{font-family:var(--font-mono);font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+@media(max-width:600px){.org-grid{grid-template-columns:1fr}.translation-grid{grid-template-columns:1fr}}
+
+/* ── BUDGET TRACKER BAR ── */
+.tracker-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:.5rem 2rem;display:none}
+.tracker-bar.visible{display:block}
+.tracker-inner{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:0;flex-wrap:wrap}
+.tracker-cell{flex:1;min-width:120px;padding:.35rem .75rem;position:relative}
+.tracker-cell+.tracker-cell::before{content:'';position:absolute;left:0;top:15%;height:70%;width:1px;background:var(--border)}
+.tracker-cell-label{font-family:var(--font-mono);font-size:8px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+.tracker-cell-value{font-family:var(--font-mono);font-size:14px;font-weight:500;color:var(--text);transition:color .4s}
+.tracker-cell-value.over{color:var(--red-light)}
+.tracker-cell-value.under{color:var(--green-light)}
+.tracker-cell-value.neutral{color:var(--text2)}
+.tracker-adj-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}
+.tracker-adj-chip{font-family:var(--font-mono);font-size:9px;padding:1px 6px;border-radius:3px;transition:all .3s}
+.tracker-adj-chip.pos{background:rgba(192,57,43,0.15);color:#e74c3c;border:1px solid rgba(192,57,43,0.3)}
+.tracker-adj-chip.neg{background:rgba(46,125,50,0.15);color:var(--green-light);border:1px solid rgba(46,125,50,0.3)}
+.tracker-adj-chip.zero{background:var(--bg3);color:var(--text3);border:1px solid var(--border)}
+.tracker-status{flex:none;padding:.35rem .875rem .35rem 1rem;display:flex;align-items:center;gap:6px}
+.tracker-status-badge{font-family:var(--font-mono);font-size:10px;font-weight:500;padding:3px 10px;border-radius:3px;white-space:nowrap;transition:all .4s}
+.tracker-status-badge.over{background:rgba(192,57,43,0.15);color:var(--red-light);border:1px solid rgba(192,57,43,0.3)}
+.tracker-status-badge.under{background:rgba(46,125,50,0.15);color:var(--green-light);border:1px solid rgba(46,125,50,0.3)}
+
+/* ── DISCUSSION NOTES TEXTAREA ── */
+.disc-wrap{background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:4px;padding:.75rem 1rem;margin-top:.75rem}
+.disc-question{font-size:10px;font-weight:500;color:var(--amber-light);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.disc-prompt{font-size:12px;color:var(--text2);line-height:1.65;margin-bottom:.6rem}
+.disc-textarea{width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:4px;color:var(--text);font-family:var(--font-body);font-size:12px;line-height:1.6;padding:.5rem .75rem;resize:vertical;min-height:72px;outline:none;transition:border-color .15s;box-sizing:border-box}
+.disc-textarea::placeholder{color:var(--text3);font-style:italic}
+.disc-textarea:focus{border-color:var(--amber)}
+</style>
+</head>
+<body class="page">
+<header class="site-header">
+  <div class="logo">QSS Consulting — Field Activity</div>
+  <div class="classification-stamp">Classified</div>
+</header>
+<div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+<div class="step-nav">
+  <div class="step-dot active" id="dot-0">1</div><div class="step-line"></div>
+  <div class="step-dot" id="dot-1">2</div><div class="step-line"></div>
+  <div class="step-dot" id="dot-2">3</div><div class="step-line"></div>
+  <div class="step-dot" id="dot-3">4</div><div class="step-line"></div>
+  <div class="step-dot" id="dot-4">5</div><div class="step-line"></div>
+  <div class="step-dot" id="dot-5">6</div><div class="step-line"></div>
+  <div class="step-dot" id="dot-6">7</div><div class="step-line"></div>
+  <div class="step-dot" id="dot-7">8</div>
+  <span class="step-label" id="step-label">Team Assignment</span>
+</div>
+
+<div class="tracker-bar" id="tracker-bar">
+  <div class="tracker-inner">
+    <div class="tracker-cell">
+      <div class="tracker-cell-label">Available</div>
+      <div class="tracker-cell-value neutral" id="tr-avail">—</div>
+    </div>
+    <div class="tracker-cell">
+      <div class="tracker-cell-label">Base Items Total</div>
+      <div class="tracker-cell-value neutral" id="tr-base">—</div>
+    </div>
+    <div class="tracker-cell" style="flex:1.8">
+      <div class="tracker-cell-label">Decision Adjustments</div>
+      <div class="tracker-adj-row" id="tr-adj-row"><span style="font-family:var(--font-mono);font-size:9px;color:var(--text3)">none yet</span></div>
+    </div>
+    <div class="tracker-cell">
+      <div class="tracker-cell-label">Current Forecast</div>
+      <div class="tracker-cell-value" id="tr-forecast">—</div>
+    </div>
+    <div class="tracker-status">
+      <div class="tracker-status-badge over" id="tr-badge">—</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ═══ 0: PICK ORG ═══ -->
+<div class="screen active" id="screen-0">
+  <div class="welcome-hero">
+    <div class="stamp">Top Secret</div>
+    <h1>Operation:<br>Cover-Up Budget</h1>
+    <p class="lead" style="margin:.875rem auto 0">QSS Consulting has been retained by four highly unusual clients. Each is over budget, under pressure, and in desperate need of professional financial guidance.</p>
+    <div class="feature-row">
+      <div class="feature-chip">Fixed vs. variable costs</div>
+      <div class="feature-chip">Budget variance</div>
+      <div class="feature-chip">Vendor decisions</div>
+      <div class="feature-chip">Scope creep</div>
+      <div class="feature-chip">ROI analysis</div>
+      <div class="feature-chip">Crisis response</div>
+      <div class="feature-chip">Professional memo</div>
+    </div>
+  </div>
+  <div class="dossier-tag">Step 1 — Team Assignment</div>
+  <h2>Choose your client</h2>
+  <p class="lead" style="margin-bottom:1.5rem">Each team selects one organization. You'll work through their budget, navigate a series of financial decisions, and write a client memo under pressure.</p>
+  <div class="select-prompt">Select your organization to begin</div>
+  <div class="org-grid">
+    <div class="org-card" style="--card-accent:#d4930a" onclick="selectOrg(0,this)">
+      <div class="org-check"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#0d0d0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="org-code">Team A · B.A.R.C.</div><div class="org-name">Birds Aren't Real Coalition</div>
+      <div class="org-full">Avian Surveillance Division</div>
+      <div class="org-mission">Deploy 200 surveillance pigeons across NYC. The client insists they are "completely real birds."</div>
+    </div>
+    <div class="org-card" style="--card-accent:#2e9e7d" onclick="selectOrg(1,this)">
+      <div class="org-check"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#0d0d0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="org-code">Team B · B.F.R.I.</div><div class="org-name">Bigfoot Field Research Institute</div>
+      <div class="org-full">Pacific Northwest Operations</div>
+      <div class="org-mission">30-day wilderness surveillance to capture definitive Bigfoot evidence. The client is "100% certain he's out there."</div>
+    </div>
+    <div class="org-card" style="--card-accent:#c0892b" onclick="selectOrg(2,this)">
+      <div class="org-check"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#0d0d0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="org-code">Team C · F.E.E.S.</div><div class="org-name">Flat Earth Expedition Society</div>
+      <div class="org-full">Maritime Discovery Unit</div>
+      <div class="org-mission">Charter a vessel for 6 weeks to find the "great ice wall at the edge of the disc." The mapping software is non-negotiable.</div>
+    </div>
+    <div class="org-card" style="--card-accent:#b0437e" onclick="selectOrg(3,this)">
+      <div class="org-check"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#0d0d0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="org-code">Team D · L.P.A.F.</div><div class="org-name">Lizard People Awareness Foundation</div>
+      <div class="org-full">Deep Cover Intelligence</div>
+      <div class="org-mission">Infiltrate the Global Finance Summit with 4 undercover agents. Maximum discretion required.</div>
+    </div>
+  </div>
+  <div class="info-box" id="selection-hint">Select your organization above, then click <strong>Next</strong> to receive your dossier.</div>
+</div>
+
+<!-- ═══ 1: BUDGET ═══ -->
+<div class="screen" id="screen-1">
+  <div class="dossier-tag">Phase 1 — Budget Analysis</div>
+  <h2>Your client has a problem</h2>
+  <p class="lead" style="margin-bottom:1.5rem">Review the proposed budget. Classify each line item as <strong style="color:var(--amber-light)">Fixed</strong> or <strong style="color:#e74c3c">Variable</strong>, calculate the variance, then identify which 1–2 items you would cut.</p>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>Fixed — doesn't change with output volume</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Variable — changes with scale or time</div>
+  </div>
+  <div class="budget-header" id="budget-header"></div>
+  <div class="metrics">
+    <div class="metric"><div class="metric-label">Budget Available</div><div class="metric-value" id="avail-val">—</div></div>
+    <div class="metric"><div class="metric-label">Proposed Total</div><div class="metric-value" id="total-val">—</div></div>
+    <div class="metric"><div class="metric-label">Variance</div><div class="metric-value" id="variance-val">—</div></div>
+  </div>
+  <div class="budget-table-wrap">
+    <table><thead><tr><th style="width:50%">Line Item</th><th style="text-align:right;width:90px">Amount</th><th>Classify</th></tr></thead>
+    <tbody id="budget-tbody"></tbody>
+    <tfoot><tr><td>Total Proposed</td><td id="table-total">—</td><td></td></tr></tfoot></table>
+  </div>
+  <div class="disc-wrap">
+    <div class="disc-question">Team Discussion — Phase 1</div>
+    <div class="disc-prompt">Which 1–2 line items would you cut to get closer to budget? What does your organization lose by removing each one?</div>
+    <textarea class="disc-textarea" id="disc-budget" placeholder="Type your team's response here..." oninput="notes.budget=this.value"></textarea>
+  </div>
+</div>
+
+<!-- ═══ 2: VENDOR ═══ -->
+<div class="screen" id="screen-2">
+  <div class="dossier-tag">Phase 2 — Vendor Decision</div>
+  <h2>A suspicious offer arrives</h2>
+  <p class="lead" style="margin-bottom:1.5rem">A vendor has appeared with a tempting proposal. Some costs are not what they seem.</p>
+  <div class="scenario-alert" id="s2-alert"></div>
+  <div class="phase-prompt">How do you respond?</div>
+  <div id="s2-options"></div>
+  <div class="disc-wrap" id="s2-disc"></div>
+</div>
+
+<!-- ═══ 3: SCOPE CREEP ═══ -->
+<div class="screen" id="screen-3">
+  <div class="dossier-tag">Phase 3 — Scope Creep</div>
+  <h2>The client just called</h2>
+  <p class="lead" style="margin-bottom:1.5rem">Mid-operation, your client has "a few small additions." Each one seems minor. Together, they are not.</p>
+  <div class="scenario-alert teal-theme" id="s3-alert"></div>
+  <div class="math-callout" id="s3-math"></div>
+  <div class="phase-prompt">How do you respond?</div>
+  <div id="s3-options"></div>
+  <div class="disc-wrap" id="s3-disc"></div>
+</div>
+
+<!-- ═══ 4: ROI ═══ -->
+<div class="screen" id="screen-4">
+  <div class="dossier-tag">Phase 4 — ROI Analysis</div>
+  <h2>A tool salesperson has arrived</h2>
+  <p class="lead" style="margin-bottom:1.5rem">Someone is pitching a product that promises to save money. Your job is to check whether the math actually works.</p>
+  <div class="scenario-alert purple-theme" id="s4-alert"></div>
+  <div class="math-callout" id="s4-math"></div>
+  <div class="phase-prompt">What do you decide?</div>
+  <div id="s4-options"></div>
+  <div class="disc-wrap" id="s4-disc"></div>
+</div>
+
+<!-- ═══ 5: CRISIS ═══ -->
+<div class="screen" id="screen-5">
+  <div class="dossier-tag">Phase 5 — Crisis Response</div>
+  <h2>Something unexpected just happened</h2>
+  <p class="lead" style="margin-bottom:1.5rem">An unplanned cost has hit your organization. Discuss the trade-offs before deciding — you'll need to defend your choice.</p>
+  <div class="scenario-alert red-theme" id="s5-alert"></div>
+  <div class="phase-prompt">How do you respond?</div>
+  <div id="s5-options"></div>
+  <div class="disc-wrap" id="s5-disc"></div>
+</div>
+
+<!-- ═══ 6: MEMO ═══ -->
+<div class="screen" id="screen-6">
+  <div class="dossier-tag">Phase 6 — Professional Communication</div>
+  <h2>Build the memo</h2>
+  <p class="lead" style="margin-bottom:1.5rem">Your client is anxious. Select the best option for each section — clear, specific, and professional.</p>
+  <div class="memo-section">
+    <div class="memo-section-header"><div class="memo-section-num">01</div><div class="memo-section-title">The Situation — state the numbers</div></div>
+    <div class="memo-slot" id="slot-0">[ Click an option below to fill this section ]</div>
+    <div class="memo-options" id="opts-0"></div>
+  </div>
+  <div class="memo-section">
+    <div class="memo-section-header"><div class="memo-section-num">02</div><div class="memo-section-title">The Cost Driver — name what caused it</div></div>
+    <div class="memo-slot" id="slot-1">[ Click an option below to fill this section ]</div>
+    <div class="memo-options" id="opts-1"></div>
+  </div>
+  <div class="memo-section">
+    <div class="memo-section-header"><div class="memo-section-num">03</div><div class="memo-section-title">The Recommendation — your crisis decision</div></div>
+    <div class="memo-slot" id="slot-2">[ Click an option below to fill this section ]</div>
+    <div class="memo-options" id="opts-2"></div>
+  </div>
+  <div class="memo-section">
+    <div class="memo-section-header"><div class="memo-section-num">04</div><div class="memo-section-title">The Ask — tell them exactly what to do</div></div>
+    <div class="memo-slot" id="slot-3">[ Click an option below to fill this section ]</div>
+    <div class="memo-options" id="opts-3"></div>
+  </div>
+  <div class="memo-preview">
+    <div class="memo-preview-label">Memo preview — updates as you select</div>
+    <div class="memo-preview-text" id="memo-preview-text"><span style="color:var(--text3);font-style:italic">Your memo will appear here as you make selections above.</span></div>
+  </div>
+</div>
+
+<!-- ═══ 7: DEBRIEF ═══ -->
+<div class="screen" id="screen-7">
+  <div class="dossier-tag">Debrief — Mission Complete</div>
+  <h2>What just happened?</h2>
+  <p class="lead" style="margin-bottom:1.75rem">The clients were absurd. The financial reasoning was not.</p>
+  <div class="debrief-card">
+    <h3>The real-world translation</h3>
+    <div class="translation-grid">
+      <div class="translation-item"><div class="t-from">Drone pigeons</div><div class="t-to">Tech tools with opaque or changing pricing</div></div>
+      <div class="translation-item"><div class="t-from">Bigfoot scent lure</div><div class="t-to">Proprietary vendor solutions clients insist on</div></div>
+      <div class="translation-item"><div class="t-from">The ice wall expedition</div><div class="t-to">A project nobody has fully scoped yet</div></div>
+      <div class="translation-item"><div class="t-from">Summit infiltration</div><div class="t-to">High-stakes, short-deadline engagements</div></div>
+      <div class="translation-item"><div class="t-from">"Just a few small additions"</div><div class="t-to">Scope creep — the #1 cause of project overruns</div></div>
+      <div class="translation-item"><div class="t-from">PigeonOS Pro / BigfootTracker</div><div class="t-to">Software that costs more than it saves</div></div>
+      <div class="translation-item"><div class="t-from">Gerald's memoir / Brenda's fee</div><div class="t-to">Hidden costs bundled inside vendor contracts</div></div>
+      <div class="translation-item"><div class="t-from">The refundable ship deposit</div><div class="t-to">A cash flow problem dressed up as a cost problem</div></div>
+    </div>
+  </div>
+  <div class="debrief-card">
+    <h3>Financial concepts you practiced</h3>
+    <div class="debrief-q"><div class="debrief-q-num">✓</div><div>Classifying fixed vs. variable costs with real ambiguity</div></div>
+    <div class="debrief-q"><div class="debrief-q-num">✓</div><div>Calculating budget variance and identifying cost drivers</div></div>
+    <div class="debrief-q"><div class="debrief-q-num">✓</div><div>Evaluating vendor proposals — including sunk costs and hidden fees</div></div>
+    <div class="debrief-q"><div class="debrief-q-num">✓</div><div>Recognizing scope creep and managing it through formal change orders</div></div>
+    <div class="debrief-q"><div class="debrief-q-num">✓</div><div>ROI and break-even analysis — does a tool's savings exceed its cost?</div></div>
+    <div class="debrief-q"><div class="debrief-q-num">✓</div><div>Making trade-off decisions under financial constraints</div></div>
+    <div class="debrief-q" style="border-bottom:none"><div class="debrief-q-num">✓</div><div>Communicating financial situations clearly to non-experts</div></div>
+  </div>
+  <div class="closing-box"><p>Every budget decision in real consulting follows the same structure: identify cost drivers, understand constraints, articulate trade-offs, and communicate clearly.<br><br><strong style="color:var(--amber-light)">The conspiracy was the disguise. The financial reasoning was the payload.</strong></p></div>
+  <button class="download-btn" onclick="downloadPDF()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Download Team Dossier (PDF)
+  </button>
+</div>
+
+</div>
+
+<div class="footer-nav">
+  <div class="nav-info" id="nav-info"><span>Step 1</span> of 8</div>
+  <div class="nav-btns">
+    <button class="btn" id="btn-back" onclick="go(-1)" disabled>Back</button>
+    <button class="btn primary" id="btn-next" onclick="go(1)">Next</button>
+  </div>
+</div>
+
+<style>.phase-prompt{font-family:var(--font-mono);font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin:1rem 0 .5rem}</style>
+
+<script>
+const TOTAL=8;
+const NAMES=['Team Assignment','Budget Analysis','Vendor Decision','Scope Creep','ROI Analysis','Crisis Response','Build the Memo','What Just Happened'];
+
+const ORGS=[
+{
+  code:'B.A.R.C.',name:"Birds Aren't Real Coalition",full:'Avian Surveillance Division',accentColor:'#d4930a',
+  mission:'Deploy 200 surveillance pigeons (custom drones) across NYC to monitor civilian communications. The client insists they are "completely real birds."',
+  available:45000,
+  items:[
+    {name:'Drone pigeon manufacturing (200 units @ $140)',amount:28000},
+    {name:'Remote control equipment',amount:8500},
+    {name:'Bird seed supply — 6-month cover operation',amount:2700},
+    {name:'"Pigeon wrangler" salaries (2 staff, 3 months)',amount:12000},
+    {name:'Classified cloud storage — annual subscription',amount:1200},
+    {name:'Emergency pigeon retrieval operations',amount:2500},
+    {name:'Printed field manuals (500 copies)',amount:3200},
+  ],
+  offer:{label:'Suspicious Vendor Alert — B.A.R.C.',title:"Gerald, retired CIA pigeon handler, has arrived",
+    body:"A man named Gerald appeared at the office claiming he personally trained the surveillance birds used at the 1994 World Cup. His services: $3,500. However, he will only accept the engagement if you also purchase his self-published memoir, <em>Feathers of Deception</em> ($500). Total package: $4,000.",
+    concept:'Sunk cost: once the memoir is bought, that $500 cannot be recovered — its value to the project is zero.',
+    options:[
+      {letter:'A',title:'Hire Gerald — full package, memoir included ($4,000)',body:"You pay it all. His expertise might reduce training time. But the $500 memoir becomes a sunk cost with zero project value the moment it's purchased.",delta:4000},
+      {letter:'B',title:'Negotiate — services only, decline the memoir ($3,500)',body:"Counter at $3,500 and decline the memoir. Gerald grumbles but accepts. You correctly identify the memoir as an unnecessary bundled cost and save $500.",delta:3500},
+      {letter:'C',title:'Decline Gerald entirely — use existing team ($0)',body:"No additional cost. Gerald storms out muttering about 'ungrateful operatives.' Project proceeds without specialist support.",delta:0},
+    ],
+    discussion:"What makes the memoir a sunk cost if purchased? How do bundled vendor offers hide actual value versus pure padding?"},
+  scope:{label:'Scope Creep Alert — B.A.R.C.',title:'The client is requesting "just a couple of small tweaks" (by fax)',
+    body:'Your client has faxed — yes, faxed — two additions: (1) Upgrade 20 pigeons to "Premium Surveillance Edition" with 4K cameras (+$4,200), and (2) Weekly leather-bound mission reports, printed and couriered for 12 weeks (+$9,600). They describe both as "basically free."',
+    concept:'Scope creep: informal additions without a revised budget or formal change order.',
+    mathIcon:'$',math:'Camera upgrade: +$4,200 &nbsp;·&nbsp; Leather report delivery (12 wks): +$9,600 &nbsp;·&nbsp; <strong>Combined addition: +$13,800</strong> on top of an existing overrun.',
+    options:[
+      {letter:'A',title:'Approve both — the client is always right (+$13,800)',body:'Total overrun deepens dramatically. The client is briefly satisfied. The budget is in ruins. The courier company is thriving.',delta:13800},
+      {letter:'B',title:'Approve the camera upgrade; replace paper reports with digital (+$4,200)',body:"You approve the $4,200 upgrade as a reasonable value-add, then propose sending reports via the existing cloud storage subscription at zero added cost. Saves $9,600.",delta:4200},
+      {letter:'C',title:'Issue a formal Change Order — no changes until client approves revised budget (+$0 until approved)',body:"You document both as out-of-scope additions, price them out, and require written client approval before proceeding. Professional, protective, and standard consulting practice.",delta:0},
+    ],
+    discussion:"What is a Change Order and why does it protect both sides? Why is 'the client wants it' not sufficient justification to add scope without budget approval?"},
+  roi:{label:'ROI Analysis — B.A.R.C.',title:'"PigeonOS Pro cuts pigeon needs by 30%!" — a startup founder, via unsolicited email',
+    body:'A tech startup is pitching PigeonOS Pro — software that optimizes drone pigeon flight patterns, supposedly reducing the number of birds needed by 30%. That would mean 140 instead of 200. License cost: $6,500. Key detail: you have already manufactured all 200 pigeons.',
+    concept:'Sunk cost + ROI: an efficiency tool only generates savings if the savings can actually be realized.',
+    mathIcon:'=',math:'Potential pigeon reduction: 60 birds × $140 = <strong>$8,400 theoretical saving</strong> &nbsp;·&nbsp; Manufacturing is already done, so realized saving: <strong>$0</strong> &nbsp;·&nbsp; Net cost of PigeonOS Pro: <strong>-$6,500</strong>',
+    options:[
+      {letter:'A',title:'Buy PigeonOS Pro for $6,500',body:"You add $6,500 to an already over-budget project for a tool whose efficiency gains are unrealizable — all 200 pigeons are built. Pure cost, zero return.",delta:6500},
+      {letter:'B',title:'Decline — the efficiency savings cannot be realized',body:"Correct. All 200 pigeons are already manufactured. A 30% reduction in pigeon quantity saves nothing. The $6,500 would have negative ROI in this project.",delta:0},
+      {letter:'C',title:'Buy PigeonOS Pro AND try to sell 60 pigeons back to the manufacturer',body:'Speculative but creative. If you recoup $8,400 from selling 60 birds back at cost, the net gain is $1,900. But the manufacturer has no obligation to buy them.',delta:6500},
+    ],
+    discussion:"What information do you need to calculate ROI? When does a tool that saves money in theory fail to save money in practice?"},
+  crisis:{label:'Crisis Alert — B.A.R.C.',title:'Supplier price increase on remote control equipment',
+    body:'Your equipment supplier raised prices 20% after the PO was submitted. Remote control equipment now costs $10,200 instead of $8,500 — an unplanned increase of',
+    amount:'$1,700',suffix:'. This deepens an already over-budget proposal.',
+    options:[
+      {letter:'A',title:'Absorb the increase — revise the budget request to the client',body:'Accept the $1,700 increase and submit a revised budget. Total overrun grows to $14,800. Preserves full scope but requires client sign-off.',delta:1700},
+      {letter:'B',title:'Cut the printed field manuals — remove $3,200 from scope',body:'Eliminate manual printing to offset the increase. Saves money but removes a training deliverable the team expected.',delta:-1500},
+      {letter:'C',title:'Renegotiate with supplier — accept a 3-week delay for the original price',body:'Push back for the original price with a schedule delay. Zero budget impact but extends the timeline and risks client frustration.',delta:0},
+      {letter:'D',title:'Emergency descope — furlough both pigeon wranglers and cancel the retrieval fund',body:'Terminate the wrangler contracts ($12,000 saving) and cancel the emergency retrieval reserve ($2,500 saving). Accept the supplier increase but recover $15,700 elsewhere. Net saving: $14,000. The operation runs on automated remote control only — no human field support.',delta:-14000},
+    ],
+    discussion:"What are the short-term vs. long-term consequences of each choice? Which best serves the client while protecting QSS's credibility?"}
+},
+{
+  code:'B.F.R.I.',name:'Bigfoot Field Research Institute',full:'Pacific Northwest Operations',accentColor:'#2e9e7d',
+  mission:"30-day wilderness surveillance in the Pacific Northwest to capture definitive Bigfoot evidence. The client is \"100% certain he's out there.\"",
+  available:38000,
+  items:[
+    {name:'Thermal imaging cameras (4 units)',amount:14800},
+    {name:'All-terrain vehicles (2 units)',amount:16000},
+    {name:'Researcher per diems (5 staff × 30 days)',amount:6750},
+    {name:'"Bigfoot scent lure" proprietary formula',amount:6500},
+    {name:'Satellite communications equipment',amount:4200},
+    {name:'Pre-emptive media rights contract',amount:9000},
+  ],
+  offer:{label:'Suspicious Vendor Alert — B.F.R.I.',title:'Earl the "Bigfoot Whisperer" wants $2,200 — cash only',
+    body:'A local man named Earl claims to know exactly where Bigfoot sleeps ("the big mossy log, third ridge over"). His guide fee: $2,200 — cash only, paid upfront, no receipt, no contract. He says documentation "spooks the animals." His Yelp page has one review. It just says "showed up."',
+    concept:'Expense documentation: informal cash payments without receipts create accounting and compliance risks beyond just the dollar amount.',
+    options:[
+      {letter:'A',title:'Pay Earl in cash — no documentation ($2,200)',body:"You hand Earl an envelope. He nods and walks into the forest. You now have an undocumented $2,200 expense that cannot be tracked, audited, or expensed to the client.",delta:2200},
+      {letter:'B',title:'Hire Earl — but require a signed contract and receipt first',body:"You insist on documentation. Earl frowns. After 10 minutes he produces a handwritten receipt on a Denny's napkin. Questionable, but documented. You're covered.",delta:2200},
+      {letter:'C',title:"Decline Earl — rely on GPS and thermal cameras ($0)",body:"No additional cost. Earl calls you 'city folk' and leaves. You rely on equipment. Zero budget impact, zero documentation risk.",delta:0},
+    ],
+    discussion:"Why does 'cash only, no receipt' create risks beyond the dollar amount? What happens when informal costs can't be traced?"},
+  scope:{label:'Scope Creep Alert — B.F.R.I.',title:'The client wants to send "a few extra people"',
+    body:'Your client is "sending" his nephew Trevor and Trevor\'s roommate Kyle to join as bonus field researchers — full per diem for 30 days each: +$2,700. The client also insists on a "Bigfoot encounter simulation drill" on Day 1 to "build team confidence," requiring a rented gorilla costume: +$1,100. He describes all of this as "basically already part of the plan."',
+    concept:'Scope creep via personal favors: informal headcount additions without budget approval disguised as project needs.',
+    mathIcon:'$',math:'Trevor + Kyle per diems (30 days): +$2,700 &nbsp;·&nbsp; Gorilla costume rental: +$1,100 &nbsp;·&nbsp; <strong>Total addition: +$3,800</strong> on top of a $19,250 existing overrun.',
+    options:[
+      {letter:'A',title:'Add both — Trevor, Kyle, and the gorilla suit (+$3,800)',body:'Overrun grows to $23,050. Trevor and Kyle arrive with no relevant skills. The gorilla costume fits nobody. The simulation drill lasts 8 minutes.',delta:3800},
+      {letter:'B',title:'Approve the gorilla drill only; decline Trevor and Kyle (+$1,100)',body:"You decline the additional headcount (no project value, no skills on file) but approve the Day 1 simulation as a $1,100 morale investment. Partial, documented pushback.",delta:1100},
+      {letter:'C',title:'Decline both; issue a Change Order requiring formal approval (+$0 until approved)',body:"You professionally document both requests, calculate their budget impact, and require client approval before any changes take effect. Trevor is reportedly disappointed.",delta:0},
+    ],
+    discussion:"How do you tell a client that their nephew is not a budget line item? What separates a legitimate scope expansion from a personal favor wrapped in project language?"},
+  roi:{label:'ROI Analysis — B.F.R.I.',title:'"BigfootTracker Elite cuts field search time in half!" — laminated brochure, unclear source',
+    body:'A company is pitching BigfootTracker Elite — GPS trail analysis software claiming to reduce field search time by 40%, saving roughly $2,700 in researcher per diems over 30 days. Annual license: $4,800. You only need it for this one operation.',
+    concept:"Break-even analysis: a tool's cost must be less than the savings it generates within the relevant timeframe.",
+    mathIcon:'=',math:'Annual license: <strong>$4,800</strong> &nbsp;·&nbsp; Per diem savings over 30 days: <strong>$2,700</strong> &nbsp;·&nbsp; Net result: <strong>-$2,100 loss</strong>. The tool costs more than it saves.',
+    options:[
+      {letter:'A',title:'Buy the annual license — $4,800',body:"You spend $4,800 to save $2,700. Net financial impact: -$2,100. Impressive technology, negative ROI.",delta:4800},
+      {letter:'B',title:"Decline — costs $2,100 more than it saves in this timeframe",body:"Correct. $4,800 in cost vs. $2,700 in savings = negative ROI over 30 days. The tool would only make sense if the operation ran long enough to hit break-even.",delta:0},
+      {letter:'C',title:'Negotiate a monthly license instead — $600 for one month',body:'You push back on the annual commitment and negotiate $600/month. Now: $600 cost vs. $2,700 savings = +$2,100 net gain. Positive ROI through smart negotiation.',delta:600},
+    ],
+    discussion:"How does the timeframe of a license affect ROI? What's the right question to ask before purchasing any software for a project?"},
+  crisis:{label:'Crisis Alert — B.F.R.I.',title:'ATV damaged in transit — before operations even begin',
+    body:'One of the two all-terrain vehicles was damaged during transport to the field site. Repair cost:',
+    amount:'$4,800',suffix:'. The vehicle is unusable until fixed. Operations have not yet started.',
+    options:[
+      {letter:'A',title:'Pay for repairs — adds $4,800 to the budget',body:'Authorize the repair. ATV retains asset value. Overrun grows from $19,250 to $24,050. Keeps full field coverage.',delta:4800},
+      {letter:'B',title:'Rent a replacement ATV — $2,200 for 30 days',body:'Source a rental: $2,200 vs. $4,800 to repair — saving $2,600. Keeps coverage but adds variable cost and leaves the damaged asset unresolved.',delta:2200},
+      {letter:'C',title:'Operate with one ATV — no additional cost',body:'Continue with one vehicle. Zero added cost. Field coverage drops ~50%. Client expectations must be reset.',delta:0},
+      {letter:'D',title:'Full operational restructuring — cancel media contract, remove scent lure, reduce to 2 researchers',body:'Cancel the pre-emptive media rights contract ($9,000), remove the scent lure formula ($6,500), and reduce the field team from 5 to 2 researchers ($5,400 per diem saving). Operate with the damaged ATV and one working unit. Total saving: $20,900. Evidence-capture probability drops significantly, but the project becomes financeable.',delta:-20900},
+    ],
+    discussion:"How do you weigh a variable rental cost vs. a one-time repair on a fixed asset? What additional information would help you decide?"}
+},
+{
+  code:'F.E.E.S.',name:'Flat Earth Expedition Society',full:'Maritime Discovery Unit',accentColor:'#c0892b',
+  mission:'Charter a vessel for 6 weeks to find the "great ice wall at the edge of the disc." The client describes the mapping software as non-negotiable.',
+  available:90000,
+  items:[
+    {name:'Vessel charter — 6 weeks',amount:48000},
+    {name:'Navigation equipment purchase',amount:12500},
+    {name:'"Flat Earth" mapping software license',amount:8800},
+    {name:'Crew salaries (8 crew × 6 weeks)',amount:24000},
+    {name:'Provisions and supplies',amount:9600},
+    {name:'Onboard documentary film crew',amount:14000},
+  ],
+  offer:{label:'Suspicious Vendor Alert — F.E.E.S.',title:"The ship's cook is pitching a \"Navigator's Luck Package\" for $1,800",
+    body:'The ship\'s cook, a man named Rodrigo, has drafted a formal proposal. For $1,800 in "special ceremonial ingredients," he will perform a daily maritime luck ritual guaranteed to "improve expedition outcomes by 40%." He has a laminated certificate from the International Institute of Ocean Mysticism. He is submitting this as a separate budget line item.',
+    concept:"Value assessment: a cost must produce a measurable, defensible return. 'Improved luck' does not qualify.",
+    options:[
+      {letter:'A',title:'Approve the luck package — $1,800',body:"You add it to the budget. Rodrigo is delighted. Overrun increases by $1,800. Your expense report now contains a line called 'ceremonial ocean vibes.'",delta:1800},
+      {letter:'B',title:"Deny the package; fold reasonable ingredients into existing provisions at no extra cost",body:"You decline the ritual but offer to include reasonable ingredients within the existing provisions budget. Zero added cost. Rodrigo adjusts his ceremony accordingly.",delta:0},
+      {letter:'C',title:'Deny entirely and formally document the request',body:"You decline and document that a $1,800 expenditure with no measurable ROI was requested and rejected. Rodrigo sulks near the helm.",delta:0},
+    ],
+    discussion:"How do you distinguish a legitimate expense from a frivolous one? What standard applies when a vendor frames an unnecessary cost as 'essential to operations'?"},
+  scope:{label:'Scope Creep Alert — F.E.E.S.',title:'The client insists on a psychic and wants to extend the voyage',
+    body:'Your client has two urgent additions: (1) A "psychic maritime navigator" named Celestine who can spiritually sense the ice wall\'s direction — $3,500, and (2) A one-week voyage extension because the client "feels like it will take longer" — additional crew salaries of $4,000 and provisions of $1,600. Client describes both as "basically covered."',
+    concept:'Scope creep vs. legitimate timeline change: one is discretionary and unverifiable; the other has operational justification.',
+    mathIcon:'$',math:'Celestine (psychic navigation): +$3,500 &nbsp;·&nbsp; One-week extension (crew + provisions): +$5,600 &nbsp;·&nbsp; <strong>Total addition: +$9,100</strong> on top of a $26,900 overrun.',
+    options:[
+      {letter:'A',title:'Approve both additions (+$9,100)',body:"Total overrun grows from $26,900 to $36,000. Celestine immediately gets into a territorial dispute with Rodrigo over the ship's spiritual energy.",delta:9100},
+      {letter:'B',title:"Decline the psychic; evaluate the timeline extension with documented justification (+$0 or +$5,600)",body:"You decline Celestine as a cost with no verifiable return. For the extension, you request a documented operational rationale before approving — legitimate changes deserve proper review.",delta:0},
+      {letter:'C',title:'Decline both; issue a Change Order requiring written client approval (+$0 until approved)',body:"Both are documented as out-of-scope additions with cost estimates attached. No work proceeds until the client formally approves and acknowledges the budget impact.",delta:0},
+    ],
+    discussion:"What separates a scope addition from a legitimate timeline adjustment? How do you respond professionally when a client adds cost without acknowledging it?"},
+  roi:{label:'ROI Analysis — F.E.E.S.',title:'"EdgeSense Navigator will unlock features you\'re missing!" — a very enthusiastic sales rep',
+    body:'A software company is selling an "EdgeSense Navigator" upgrade to your existing mapping license for $3,200. It supposedly adds ice shelf edge detection — which the rep claims you currently lack. When you call the original vendor, you learn your existing $8,800 license already includes this feature. It is just listed under a different menu name.',
+    concept:'Due diligence before purchasing: always verify what you already own before paying for it again.',
+    mathIcon:'!',math:'Upgrade cost: <strong>$3,200</strong> &nbsp;·&nbsp; Actual new capability added: <strong>$0</strong> (feature already included in current license) &nbsp;·&nbsp; ROI: <strong>-$3,200</strong>',
+    options:[
+      {letter:'A',title:'Buy the EdgeSense upgrade — $3,200',body:"You spend $3,200 to unlock a feature you already have. The sales rep marks it as a win. Your overrun increases by $3,200.",delta:3200},
+      {letter:'B',title:'Decline — verify existing capabilities before buying anything new',body:"Correct. Before any purchase, you call the original vendor. You discover ice shelf edge detection is already included. The upgrade is declined at zero cost.",delta:0},
+      {letter:'C',title:'Buy it anyway — the sales rep was very persuasive',body:"You purchase based on sales pressure rather than analysis. $3,200 poorer, zero new capability. A textbook emotional purchasing decision.",delta:3200},
+    ],
+    discussion:"What due diligence steps should precede any software purchase? How do you protect your client from paying twice for the same capability?"},
+  crisis:{label:'Crisis Alert — F.E.E.S.',title:'Undisclosed $8,000 deposit in the charter contract',
+    body:"The charter company is requesting an $8,000 refundable security deposit not in the original contract. The money returns after the voyage — but you need the cash now. This is a cash flow problem, not a total cost increase.",
+    amount:'',suffix:'',
+    options:[
+      {letter:'A',title:'Pay the deposit — document as a temporary cash outflow',body:'Pay $8,000 now, classify as a cash flow item (not project cost), notify the client. No change to total project cost — but client must advance funds immediately.',delta:0},
+      {letter:'B',title:'Switch to a different charter — $41,000, no deposit required',body:'Find an alternative at $41,000. Saves $7,000 on the charter. But switching takes 2 extra weeks and delays the expedition.',delta:-7000},
+      {letter:'C',title:'Cut the documentary crew — free up $14,000 immediately',body:'Remove the film crew ($14,000) from scope. Covers the deposit and reduces overrun from $26,900 to $20,900. Loses the media deliverable entirely.',delta:-14000},
+      {letter:'D',title:'Major restructuring — cut film crew and shorten voyage to 4 weeks',body:'Eliminate the documentary crew ($14,000) and renegotiate the charter from 6 to 4 weeks ($14,000 saving on charter cost). Reduces provisions proportionally ($3,200 saving). Total saving: $31,200. The expedition window shrinks by a third and loses its media output — but the project becomes fundable.',delta:-31200},
+    ],
+    discussion:"What is the difference between a cash flow problem and a cost overrun? When does the timing of money matter as much as the total amount?"}
+},
+{
+  code:'L.P.A.F.',name:'Lizard People Awareness Foundation',full:'Deep Cover Intelligence',accentColor:'#b0437e',
+  mission:'Deploy 4 undercover agents at the Global Finance Summit in Geneva to identify "reptilian attendees" using UV detection technology. Maximum discretion required.',
+  available:52000,
+  items:[
+    {name:'Fake press credentials (4 agents)',amount:9600},
+    {name:'Disguise kit procurement',amount:8750},
+    {name:'Hotel accommodations (4 agents × 5 nights)',amount:11400},
+    {name:'"Lizard detector" UV scanners (4 units)',amount:11200},
+    {name:'Encrypted communication devices (4 units)',amount:9800},
+    {name:'Agent per diems (4 agents × 5 days)',amount:3600},
+    {name:'Emergency extraction vehicle rental',amount:5400},
+  ],
+  offer:{label:'Suspicious Vendor Alert — L.P.A.F.',title:'Brenda has intel — $2,500 plus an $800 "discretion fee"',
+    body:'A woman named Brenda claims personal knowledge of two summit attendees she describes as "absolutely reptilian." Intel package: $2,500. There is also a mandatory $800 "discretion fee" to ensure she "doesn\'t mention this to anyone." Brenda describes the $800 as non-negotiable and declines to put it in writing.',
+    concept:'Hidden fees: an undocumented charge bundled with the main service — common in unvetted vendor agreements.',
+    options:[
+      {letter:'A',title:"Pay Brenda in full — $2,500 + $800 discretion fee ($3,300)",body:"You pay it all. You now have an $800 undocumented payment that cannot be tracked, audited, or defended to a client.",delta:3300},
+      {letter:'B',title:"Pay for the intel only — $2,500; formally decline the undocumented fee",body:"You pay $2,500 for documented intel and decline the $800 off-book charge. Brenda is annoyed but accepts. You eliminate the compliance risk and save $800.",delta:2500},
+      {letter:'C',title:"Decline Brenda entirely — trust the UV scanners ($0)",body:"No payment. Zero budget impact. Brenda mutters something about 'not believing you when the truth comes out.'",delta:0},
+    ],
+    discussion:"What financial and professional risks come with undocumented payments? How do you handle a vendor who insists on off-book charges?"},
+  scope:{label:'Scope Creep Alert — L.P.A.F.',title:'The client demands a fifth agent and daily fax briefings',
+    body:'Your client, citing "a feeling," is demanding a fifth undercover agent. Total additional cost for credentials, hotel, per diem, scanner, and device: +$12,350. They also want daily encrypted briefings faxed to their personal fax machine — rental for 5 days: +$600. They describe both as "non-negotiable."',
+    concept:"Scope creep: 'non-negotiable' client additions still require a formal change order and revised budget approval before work begins.",
+    mathIcon:'$',math:'Fifth agent (all costs): +$12,350 &nbsp;·&nbsp; Fax machine rental (5 days): +$600 &nbsp;·&nbsp; <strong>Total addition: +$12,950</strong>. This would nearly double the current overrun.',
+    options:[
+      {letter:'A',title:'Add both — fifth agent plus fax rental (+$12,950)',body:'Total overrun grows from $7,750 to $20,700. The fax machine arrives. Nobody has used a fax machine since 2003. Setup takes three hours.',delta:12950},
+      {letter:'B',title:'Add digital briefings via existing encrypted devices; decline the fifth agent (+$0)',body:"Encrypted briefings can be delivered using devices already in scope — zero additional cost. You formally decline the fifth agent as an out-of-scope request requiring budget approval.",delta:0},
+      {letter:'C',title:"Decline both; issue a Change Order requiring formal approval (+$0 until approved)",body:"Both requests are documented with cost estimates attached. No action taken until the client formally authorizes and acknowledges the budget impact. Sets a clear professional precedent.",delta:0},
+    ],
+    discussion:"How do you respond when a client describes a costly addition as 'non-negotiable'? What is the consultant's professional obligation in that situation?"},
+  roi:{label:'ROI Analysis — L.P.A.F.',title:'"HoloPro Masks are 100x better than your disguises!" — a startup at a trade show booth',
+    body:'A company is pitching HoloPro Masks — digital face-projection headsets, $2,400 each, $9,600 for four. They would replace your existing disguise kit, which cost $8,750 and is non-refundable (you just found this in the fine print). The vendor argues: "You already wasted $8,750 on inferior disguises — for just $850 more you can have the best."',
+    concept:'Sunk cost fallacy: the $8,750 already spent is irrelevant to this decision. The real question is whether $9,600 more is justified.',
+    mathIcon:'!',math:'Disguise kit already purchased: <strong>$8,750 sunk</strong> (irrelevant — cannot be recovered) &nbsp;·&nbsp; HoloPro Masks: <strong>$9,600 additional spend</strong> &nbsp;·&nbsp; Vendor\'s "$850 more" framing: <strong>misleading</strong>',
+    options:[
+      {letter:'A',title:"Buy HoloPro Masks — abandon the disguise kit (+$9,600)",body:"You spend $9,600 more. The $8,750 disguise kit sits unused. The vendor's '$850 more' framing was misleading — the actual marginal cost is $9,600, not $850.",delta:9600},
+      {letter:'B',title:"Decline — the relevant cost is $9,600, not $850",body:"Correct. The $8,750 is sunk and irrelevant to this decision. The question is whether $9,600 more is justified by the improvement. You decide it is not.",delta:0},
+      {letter:'C',title:'Request a trial and a cost-benefit analysis before deciding',body:'Neither accept nor reject immediately. You request a demo and a written capability comparison. Due diligence in action — the decision waits for analysis.',delta:0},
+    ],
+    discussion:"Why was the vendor's '$850 more' framing misleading? How do you identify sunk cost reasoning in the middle of a vendor pitch?"}
+  ,crisis:{label:'Crisis Alert — L.P.A.F.',title:'Two agents flagged for enhanced security review',
+    body:'Summit security has flagged two agents for enhanced credential verification. Legal consultation to clear them costs',
+    amount:'$6,500',suffix:'. Without it, those two cannot attend. The summit begins in 72 hours.',
+    options:[
+      {letter:'A',title:'Hire legal counsel — all 4 agents attend, adds $6,500',body:'Authorize $6,500 for a legal consultant. All 4 attend. Budget overrun grows from $7,750 to $14,250. Full scope preserved.',delta:6500},
+      {letter:'B',title:'Replace the flagged agents — new credentials cost $4,800',body:'Swap in 2 new agents. Costs $4,800 — saving $1,700 vs. legal fees. Full headcount but new agents must be briefed in 72 hours.',delta:4800},
+      {letter:'C',title:'Operate with 2 agents — scope reduced, saves $12,400',body:'Send only 2 cleared agents. Remove hotels, per diems, and credentials for the others. Saves $12,400, potentially under budget — but halves summit coverage.',delta:-12400},
+    ],
+    discussion:"When does reducing scope become the right financial decision? How do you communicate scope reduction to a client without damaging the relationship?"}
+}
+];
+
+let cur=0,sel=-1,chosen={offer:-1,scope:-1,roi:-1,crisis:-1};
+let classifiedItems={};
+let memoChoices=[-1,-1,-1,-1];
+let notes={budget:'',offer:'',scope:'',roi:'',crisis:''};
+
+function fmt(n){return '$'+n.toLocaleString();}
+
+function updateTracker(){
+  if(sel===-1)return;
+  const o=ORGS[sel];
+  const base=o.items.reduce((s,i)=>s+i.amount,0);
+  const phaseKeys=['offer','scope','roi','crisis'];
+  const phaseLabels=['Vendor','Scope','ROI','Crisis'];
+  let totalAdj=0;
+  const chips=[];
+  phaseKeys.forEach((k,i)=>{
+    const ci=chosen[k];
+    if(ci>=0&&o[k]&&o[k].options[ci]!==undefined){
+      const d=o[k].options[ci].delta||0;
+      totalAdj+=d;
+      const sign=d>0?'+':d<0?'':'+';
+      const cls=d>0?'pos':d<0?'neg':'zero';
+      chips.push(`<span class="tracker-adj-chip ${cls}">${phaseLabels[i]}: ${d===0?'$0':(sign+fmt(Math.abs(d)))}</span>`);
+    }
+  });
+  const forecast=base+totalAdj;
+  const variance=forecast-o.available;
+  document.getElementById('tr-avail').textContent=fmt(o.available);
+  document.getElementById('tr-base').textContent=fmt(base);
+  const adjRow=document.getElementById('tr-adj-row');
+  adjRow.innerHTML=chips.length?chips.join(''):'<span style="font-family:var(--font-mono);font-size:9px;color:var(--text3)">decisions pending</span>';
+  const fcEl=document.getElementById('tr-forecast');
+  fcEl.textContent=fmt(forecast);
+  fcEl.className='tracker-cell-value '+(variance>0?'over':variance<0?'under':'neutral');
+  const badge=document.getElementById('tr-badge');
+  if(variance>0){badge.textContent='+'+fmt(variance)+' over budget';badge.className='tracker-status-badge over';}
+  else if(variance<0){badge.textContent=fmt(Math.abs(variance))+' under budget';badge.className='tracker-status-badge under';}
+  else{badge.textContent='On budget';badge.className='tracker-status-badge under';}
+  document.getElementById('tracker-bar').classList.add('visible');
+}
+
+function selectOrg(idx,card){
+  document.querySelectorAll('.org-card').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected'); sel=idx;
+  chosen={offer:-1,scope:-1,roi:-1,crisis:-1};
+  document.getElementById('selection-hint').innerHTML='<strong style="color:var(--amber-light)">Selected: '+ORGS[idx].name+'</strong> — click Next to receive your dossier.';
+}
+
+function buildBudget(){
+  const o=ORGS[sel];
+  document.getElementById('budget-header').innerHTML=`<div style="font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px;color:${o.accentColor}">${o.code} — ${o.name}</div><div style="font-family:var(--font-display);font-size:15px;color:var(--text);margin:3px 0 4px">${o.full}</div><div style="font-size:13px;color:var(--text2);line-height:1.6"><strong style="color:var(--text);font-weight:500">Mission: </strong>${o.mission}</div>`;
+  document.getElementById('avail-val').textContent=fmt(o.available);
+  const tb=document.getElementById('budget-tbody'); tb.innerHTML='';
+  o.items.forEach((item,i)=>{
+    const cl=classifiedItems[sel+'-'+i];
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${item.name}</td><td>${fmt(item.amount)}</td><td><button class="cat-btn${cl==='fixed'?' fixed-on':''}" onclick="classify(${i},'fixed',this)">Fixed</button><button class="cat-btn${cl==='variable'?' var-on':''}" onclick="classify(${i},'variable',this)">Variable</button></td>`;
+    tb.appendChild(tr);
+  });
+  refreshMetrics();
+  const ta=document.getElementById('disc-budget');
+  if(ta){ta.value=notes.budget||'';}
+}
+
+function classify(idx,type,btn){
+  classifiedItems[sel+'-'+idx]=type;
+  btn.closest('tr').querySelectorAll('.cat-btn').forEach(b=>b.className='cat-btn');
+  btn.className='cat-btn '+(type==='fixed'?'fixed-on':'var-on');
+  refreshMetrics();
+}
+
+function refreshMetrics(){
+  const o=ORGS[sel];
+  const total=o.items.reduce((s,i)=>s+i.amount,0), v=total-o.available;
+  document.getElementById('total-val').textContent=fmt(total);
+  document.getElementById('table-total').textContent=fmt(total);
+  const vel=document.getElementById('variance-val');
+  vel.textContent=v>0?'+'+fmt(v)+' over':fmt(Math.abs(v))+' under';
+  vel.className='metric-value '+(v>0?'over':'under');
+  updateTracker();
+}
+
+function buildPhase(screenNum, dataKey, alertTheme){
+  const d=ORGS[sel][dataKey];
+  const alertId='s'+screenNum+'-alert', optsId='s'+screenNum+'-options', discId='s'+screenNum+'-disc', mathId='s'+screenNum+'-math';
+  const labelColor={'offer':'var(--amber-light)','scope':'var(--teal-light)','roi':'var(--purple-light)','crisis':'var(--red-light)'}[dataKey];
+  const titleColor={'offer':'var(--amber-light)','scope':'#7ecdc8','roi':'#c39bd3','crisis':'#f5a09a'}[dataKey];
+  document.getElementById(alertId).innerHTML=`<div class="scenario-label" style="color:${labelColor}">${d.label}</div><div class="scenario-title" style="color:${titleColor}">${d.title}</div><div class="scenario-body" style="color:var(--text2)">${d.body}</div><div class="concept-tag">Financial concept: ${d.concept}</div>`;
+  if(d.math&&document.getElementById(mathId)){
+    document.getElementById(mathId).innerHTML=`<div class="math-icon" style="color:var(--amber)">${d.mathIcon}</div><div class="math-body">${d.math}</div>`;
+  }
+  const wrap=document.getElementById(optsId); wrap.innerHTML='';
+  d.options.forEach((opt,i)=>{
+    const dc=document.createElement('div');
+    dc.className='decision-card'+(chosen[dataKey]===i?' chosen':'');
+    dc.onclick=function(){chosen[dataKey]=i;wrap.querySelectorAll('.decision-card').forEach(c=>c.classList.remove('chosen'));dc.classList.add('chosen');updateTracker();};
+    dc.innerHTML=`<div class="decision-letter">${opt.letter}</div><div><div class="decision-title">${opt.title}</div><div class="decision-body">${opt.body}</div></div>`;
+    wrap.appendChild(dc);
+  });
+  document.getElementById(discId).innerHTML=`<div class="disc-question">Team Discussion — ${{'offer':'Phase 2','scope':'Phase 3','roi':'Phase 4','crisis':'Phase 5'}[dataKey]}</div><div class="disc-prompt">${d.discussion}</div><textarea class="disc-textarea" id="disc-${dataKey}" placeholder="Type your team's response here..." oninput="notes['${dataKey}']=this.value">${notes[dataKey]||''}</textarea>`;
+}
+
+function getMemoOpts(){
+  const o=ORGS[sel];
+  const total=o.items.reduce((s,i)=>s+i.amount,0);
+  const top=o.items.reduce((a,b)=>a.amount>b.amount?a:b);
+  const v=total-o.available;
+  const cc=o.crisis.options[chosen.crisis>=0?chosen.crisis:0];
+  return [
+    [{text:`Our proposed budget of ${fmt(total)} exceeds the available ${fmt(o.available)} by ${fmt(v)}, driven primarily by ${top.name}.`,correct:true},
+     {text:`Financially speaking, things are somewhat over where we hoped and we wanted to flag this as a heads-up situation.`,correct:false},
+     {text:`Everything is generally on track and we are very excited about the direction of this project.`,correct:false}],
+    [{text:`The largest cost driver is ${top.name} at ${fmt(top.amount)}, representing ${Math.round(top.amount/total*100)}% of total proposed spend.`,correct:true},
+     {text:`There are a few things that ended up costing more than expected, primarily in areas that are difficult to control.`,correct:false},
+     {text:`The costs are reasonable given the complexity of this type of operation and should not be second-guessed.`,correct:false}],
+    [{text:`We recommend ${cc.title.toLowerCase()}. This decision preserves project viability while demonstrating fiscal accountability.`,correct:true},
+     {text:`We are still evaluating our options and will circle back once the team has had more time to consider this.`,correct:false},
+     {text:`We have already taken action and simply wanted to inform you after the fact.`,correct:false}],
+    [{text:`We request your written approval by end of business Friday to proceed. Please confirm authorization or advise on preferred next steps.`,correct:true},
+     {text:`Just let us know whenever you get a chance — no rush at all, take all the time you need.`,correct:false},
+     {text:`We need an immediate answer or the entire operation will be at risk and out of our hands.`,correct:false}]
+  ];
+}
+
+function buildMemo(){
+  const opts=getMemoOpts(); memoChoices=[-1,-1,-1,-1];
+  [0,1,2,3].forEach(si=>{
+    const slot=document.getElementById('slot-'+si);
+    slot.className='memo-slot'; slot.textContent='[ Click an option below to fill this section ]';
+    const wrap=document.getElementById('opts-'+si); wrap.innerHTML='';
+    const shuffled=[...opts[si]].sort(()=>Math.random()-.5);
+    shuffled.forEach(opt=>{
+      const d=document.createElement('div'); d.className='memo-opt';
+      d.innerHTML=`<div class="memo-opt-text">${opt.text}</div>`;
+      d.onclick=function(){
+        wrap.querySelectorAll('.memo-opt').forEach(c=>c.classList.remove('selected')); d.classList.add('selected');
+        memoChoices[si]=opts[si].indexOf(opt);
+        slot.className='memo-slot filled'+(opt.correct?' correct':''); slot.textContent=opt.text;
+        updatePreview();
+      };
+      wrap.appendChild(d);
+    });
+  });
+  updatePreview();
+}
+
+function updatePreview(){
+  const opts=getMemoOpts(); const parts=memoChoices.map((ci,si)=>ci>=0?opts[si][ci]:null);
+  if(!parts.some(Boolean)){document.getElementById('memo-preview-text').innerHTML='<span style="color:var(--text3);font-style:italic">Your memo will appear here as you make selections above.</span>';return;}
+  const o=ORGS[sel];
+  const hdr=`<strong style="color:var(--text);font-family:var(--font-mono);font-size:10px;text-transform:uppercase">To: ${o.name} Leadership</strong><br><strong style="color:var(--text);font-family:var(--font-mono);font-size:10px;text-transform:uppercase">From: QSS Consulting</strong><br><strong style="color:var(--text);font-family:var(--font-mono);font-size:10px;text-transform:uppercase">Re: Budget Status Update</strong><br><br>`;
+  const labels=['Situation: ','Cost Driver: ','Recommendation: ','Next Steps: '];
+  const body=parts.map((p,i)=>p?'<span class="memo-token">'+labels[i]+'</span> '+p:'').filter(Boolean).join(' ');
+  document.getElementById('memo-preview-text').innerHTML=hdr+body;
+}
+
+function updateNav(){
+  document.getElementById('nav-info').innerHTML='<span>Step '+(cur+1)+'</span> of '+TOTAL;
+  document.getElementById('btn-back').disabled=cur===0;
+  const nb=document.getElementById('btn-next'); nb.textContent=cur===TOTAL-1?'Finish':'Next'; nb.disabled=cur===TOTAL-1;
+  document.getElementById('progress-fill').style.width=(cur/(TOTAL-1)*100)+'%';
+  for(let i=0;i<TOTAL;i++){
+    const dot=document.getElementById('dot-'+i); if(!dot)continue;
+    dot.className='step-dot'+(i<cur?' done':i===cur?' active':'');
+    dot.textContent=i<cur?'✓':(i+1);
+  }
+  document.getElementById('step-label').textContent=NAMES[cur];
+}
+
+function show(idx){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+idx).classList.add('active');cur=idx;updateNav();window.scrollTo({top:0,behavior:'smooth'});}
+
+function go(dir){
+  const next=cur+dir;
+  if(next<0||next>=TOTAL)return;
+  if(cur===0&&dir===1&&sel===-1){document.getElementById('selection-hint').textContent='Please select your organization before continuing.';document.getElementById('selection-hint').style.borderLeftColor='var(--red)';return;}
+  if(next===1){buildBudget();updateTracker();}
+  if(next===2)buildPhase(2,'offer','');
+  if(next===3)buildPhase(3,'scope','teal');
+  if(next===4)buildPhase(4,'roi','purple');
+  if(next===5)buildPhase(5,'crisis','red');
+  if(next===6)buildMemo();
+  show(next);
+}
+
+function downloadPDF(){
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const W=210,M=20,CW=W-M*2; let y=M;
+  const add=(text,size,bold,color,indent)=>{
+    doc.setFontSize(size);doc.setFont('helvetica',bold?'bold':'normal');doc.setTextColor(...(color||[30,30,25]));
+    doc.splitTextToSize(text,CW-(indent||0)).forEach(l=>{if(y>270){doc.addPage();y=M;}doc.text(l,M+(indent||0),y);y+=size*.45;});y+=1.5;
+  };
+  const rule=()=>{doc.setDrawColor(200,195,185);doc.line(M,y,W-M,y);y+=4;};
+  const sHead=label=>{y+=3;doc.setFillColor(242,238,228);doc.rect(M,y-4,CW,8,'F');add(label,9,true,[100,85,40]);rule();};
+  const o=ORGS[sel];
+  const total=o.items.reduce((s,i)=>s+i.amount,0),variance=total-o.available;
+  doc.setFillColor(13,13,11);doc.rect(0,0,W,32,'F');
+  doc.setFontSize(18);doc.setFont('helvetica','bold');doc.setTextColor(240,176,48);doc.text('Operation: Cover-Up Budget',M,16);
+  doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(160,158,149);doc.text('QSS Consulting — Confidential Team Dossier',M,23);
+  doc.setTextColor(180,180,180);doc.text('Generated: '+new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),W-M,23,{align:'right'});
+  y=42;add(o.code+' — '+o.name,14,true,[30,30,25]);add(o.full,9,false,[120,115,105]);y+=2;rule();
+  sHead('PHASE 1 — BUDGET ANALYSIS');
+  const rows=o.items.map((item,i)=>{const cl=classifiedItems[sel+'-'+i]||'—';return[item.name,fmt(item.amount),cl.charAt(0).toUpperCase()+cl.slice(1)];});
+  rows.push(['TOTAL PROPOSED',fmt(total),''],['BUDGET AVAILABLE',fmt(o.available),''],[(variance>0?'OVERRUN':'UNDER BUDGET'),(variance>0?'+ ':'')+fmt(Math.abs(variance)),'']);
+  doc.autoTable({startY:y,head:[['Line Item','Amount','Classification']],body:rows,margin:{left:M,right:M},
+    headStyles:{fillColor:[50,45,35],textColor:[240,176,48],fontStyle:'bold',fontSize:8},bodyStyles:{fontSize:8,textColor:[60,55,45]},
+    alternateRowStyles:{fillColor:[248,245,238]},columnStyles:{1:{halign:'right'},2:{halign:'center'}},
+    didParseCell:d=>{if(d.row.index>=rows.length-3){d.cell.styles.fontStyle='bold';d.cell.styles.fillColor=[235,230,218];}}});
+  y=doc.lastAutoTable.finalY+8;
+  [['PHASE 2 — VENDOR DECISION','offer'],['PHASE 3 — SCOPE CREEP','scope'],['PHASE 4 — ROI ANALYSIS','roi'],['PHASE 5 — CRISIS RESPONSE','crisis']].forEach(([label,key])=>{
+    if(y>255){doc.addPage();y=M;}
+    sHead(label); const d=o[key]; add(d.title,10,true);
+    const ci=chosen[key]; const c=d.options[ci>=0?ci:0];
+    add(ci>=0?'Option '+c.letter+' selected: '+c.title:'No selection made',9,false,[80,80,80]);
+    if(ci>=0)add(c.body,9,false,[110,108,100]);
+    add('Financial concept: '+d.concept,8,false,[140,120,60]);y+=2;rule();
+  });
+  if(y>240){doc.addPage();y=M;}
+  sHead('PHASE 6 — CLIENT MEMO');
+  const opts=getMemoOpts(),mLabels=['Situation','Cost Driver','Recommendation','Next Steps'];
+  memoChoices.forEach((ci,si)=>{
+    const ch=ci>=0?opts[si][ci]:null; add((si+1)+'. '+mLabels[si],9,true);
+    if(ch){add(ch.text,9,false,ch.correct?[40,90,40]:[150,60,60],4);add(ch.correct?'Effective — clear, specific, professional':'Review — consider more specific financial language',8,false,ch.correct?[60,120,60]:[180,80,60],4);}
+    else add('No selection made',8,false,[160,155,145],4);y+=1;
+  });rule();
+  if(y>240){doc.addPage();y=M;}
+  sHead('TEAM DISCUSSION NOTES');
+  const phaseNotes=[
+    ['Phase 1 — Budget Analysis',notes.budget],
+    ['Phase 2 — Vendor Decision',notes.offer],
+    ['Phase 3 — Scope Creep',notes.scope],
+    ['Phase 4 — ROI Analysis',notes.roi],
+    ['Phase 5 — Crisis Response',notes.crisis],
+  ];
+  phaseNotes.forEach(([label,note])=>{
+    if(y>260){doc.addPage();y=M;}
+    add(label,9,true,[80,70,40]);
+    const text=(note&&note.trim())?note.trim():'No response recorded.';
+    const isBlank=!(note&&note.trim());
+    add(text,9,false,isBlank?[160,155,145]:[60,58,52],4);
+    y+=3;
+  });
+  rule();
+  if(y>240){doc.addPage();y=M;}
+  [['Fixed costs','Do not change with output volume (equipment, licenses, one-time purchases)'],['Variable costs','Change with scale or time (salaries, provisions, per diems)'],['Budget variance','The difference between proposed spend and available budget'],['Cost driver','The specific line item(s) responsible for an overrun'],['Scope creep','Additions to project scope without a formal change order and revised budget'],['Change order','A formal document authorizing scope additions and cost impact before work begins'],['ROI / break-even','A tool makes financial sense only if its savings exceed its cost in the relevant timeframe'],['Sunk cost','Money already spent and unrecoverable — irrelevant to future purchasing decisions'],['Cash flow vs. cost','A refundable deposit affects cash timing, not total project cost — these are different problems']].forEach(([term,def])=>{
+    if(y>265){doc.addPage();y=M;}
+    doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(120,90,20);doc.text(term+':',M,y);
+    doc.setFont('helvetica','normal');doc.setTextColor(80,78,72);
+    const dl=doc.splitTextToSize(def,CW-34); dl.forEach((l,li)=>doc.text(l,M+34,y+(li*4)));
+    y+=Math.max(6,dl.length*4)+1;
+  });
+  const pg=doc.getNumberOfPages();
+  for(let p=1;p<=pg;p++){doc.setPage(p);doc.setFontSize(7);doc.setTextColor(160,155,145);doc.text('QSS Consulting — Confidential Field Activity — '+o.code,M,290);doc.text('Page '+p+' of '+pg,W-M,290,{align:'right'});}
+  doc.save('QSS_CoverUp_Dossier_'+o.code.replace(/\./g,'')+'.pdf');
+}
+
+updateNav();
+</script>
+</body>
+</html>
